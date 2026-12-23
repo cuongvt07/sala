@@ -5,15 +5,15 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
-    <div class="p-6">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">Nhật ký hoạt động</h1>
+    <div class="lg:p-6">
+    <div class="mb-4 sm:mb-6">
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Nhật ký hoạt động</h1>
         <p class="text-sm text-gray-500">Theo dõi lịch sử chỉnh sửa dữ liệu của hệ thống.</p>
     </div>
 
     <!-- Filters -->
-    <div class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
+    <div class="mb-4 sm:mb-6 rounded-xl bg-white p-3 sm:p-4 shadow-sm ring-1 ring-gray-200">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
             <div>
                 <label class="block text-xs font-medium uppercase text-gray-500">Tài khoản</label>
                 <select wire:model.live="userId" class="mt-1 block w-full rounded-lg border-gray-300 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -32,44 +32,44 @@
                     <option value="deleted">Xóa</option>
                 </select>
             </div>
-            <x-ui.select-date wire:model="dateFrom" label="Từ ngày" />
-            <x-ui.select-date wire:model="dateTo" label="Đến ngày" />
-            <div class="flex items-end">
+            <div class="col-span-2 md:col-span-1"><x-ui.select-date wire:model="dateFrom" label="Từ ngày" /></div>
+            <div class="col-span-2 md:col-span-1"><x-ui.select-date wire:model="dateTo" label="Đến ngày" /></div>
+            <div class="col-span-2 md:col-span-1 flex items-end">
                 <button wire:click="resetFilters" class="w-full rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Xóa lọc</button>
             </div>
         </div>
     </div>
 
     <!-- Logs List -->
-    <div class="space-y-4 max-h-[calc(100vh-320px)] overflow-y-auto pr-2 custom-scrollbar">
+    <div class="space-y-3 sm:space-y-4 lg:max-h-[calc(100vh-320px)] lg:overflow-y-auto lg:pr-2 custom-scrollbar">
         @forelse($logs as $log)
             <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200" x-data="{ open: false }">
-                <div class="flex items-center justify-between px-6 py-4 cursor-pointer hover:bg-gray-50" @click="open = !open">
-                    <div class="flex items-center gap-4">
+                <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 cursor-pointer hover:bg-gray-50" @click="open = !open">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div @class([
-                            'flex h-10 w-10 items-center justify-center rounded-full',
+                            'flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full',
                             'bg-green-100 text-green-700' => $log->action === 'created',
                             'bg-blue-100 text-blue-700' => $log->action === 'updated',
                             'bg-red-100 text-red-700' => $log->action === 'deleted',
                         ])>
                             <x-icon name="heroicon-o-{{ $log->action === 'created' ? 'plus' : ($log->action === 'updated' ? 'pencil' : 'trash') }}" class="h-6 w-6" />
                         </div>
-                        <div>
-                            <div class="flex items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-x-2">
                                 <span class="font-bold text-gray-900">{{ $log->user->name ?? 'Hệ thống' }}</span>
                                 <span class="text-sm text-gray-500">đã {{ $log->action === 'created' ? 'thêm mới' : ($log->action === 'updated' ? 'cập nhật' : 'xóa') }}</span>
                                 <span class="font-semibold text-blue-600">{{ str_replace('App\Models\\', '', $log->model_type) }} #{{ $log->model_id }}</span>
                             </div>
-                            <div class="mt-1 flex items-center gap-4 text-xs text-gray-400">
+                            <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-gray-400">
                                 <span><x-icon name="heroicon-o-clock" class="inline h-3 w-3 mr-1" />{{ $log->created_at->format('H:i:s d/m/Y') }}</span>
                                 <span><x-icon name="heroicon-o-computer-desktop" class="inline h-3 w-3 mr-1" />{{ $log->ip_address }}</span>
                             </div>
                         </div>
                     </div>
-                    <x-icon name="heroicon-o-chevron-down" class="h-5 w-5 text-gray-400 transition-transform" ::class="open ? 'rotate-180' : ''" />
+                    <x-icon name="heroicon-o-chevron-down" class="h-5 w-5 shrink-0 text-gray-400 transition-transform" ::class="open ? 'rotate-180' : ''" />
                 </div>
 
-                <div x-show="open" x-collapse class="border-t border-gray-100 bg-gray-50 p-6">
+                <div x-show="open" x-collapse class="border-t border-gray-100 bg-gray-50 p-3 sm:p-6 break-words [overflow-wrap:anywhere]">
                     @if($log->action === 'updated')
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>

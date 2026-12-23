@@ -1,6 +1,6 @@
 {{-- Hoá đơn tiền phòng. Dữ liệu: $d (BookingForm::printInvoice). In bằng window.print() — CSS .print-area ở layout. --}}
 @php $m = fn($v) => number_format((float) $v, 0, ',', '.'); @endphp
-<div class="print-area p-8 sm:p-10" style="font-family: 'Times New Roman', Times, serif;">
+<div class="print-area px-4 pt-14 pb-6 sm:p-10" style="font-family: 'Times New Roman', Times, serif;">
     <div class="flex justify-between items-start mb-6 pb-4 border-b-2 border-gray-800">
         <img src="{{ asset('logo.jpg') }}" alt="Logo" class="w-16 h-16 border-2 border-gray-800 rounded-full object-cover">
         <div class="text-center flex-1 px-4">
@@ -16,7 +16,7 @@
         <div class="text-base font-bold">ROOM BILL</div>
     </div>
 
-    <div class="flex justify-between items-end mb-4 text-sm">
+    <div class="flex flex-wrap justify-between items-end gap-3 mb-4 text-sm">
         <p>Kính gửi / Dear <strong>{{ $d['customer_name'] ?? '-' }}</strong></p>
         <div class="border border-gray-800 px-4 py-2 text-right">
             <p><em>Phòng/Room:</em> <strong>{{ $d['room_code'] ?? '-' }}</strong></p>

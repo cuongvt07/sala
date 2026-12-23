@@ -1,6 +1,6 @@
 <div>
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Quản lý Phòng</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight">Quản lý Phòng</h1>
         <x-ui.button wire:click="create" variant="primary" size="md">
             + Thêm Phòng
         </x-ui.button>
@@ -58,7 +58,7 @@
     </x-ui.filter-group>
 
     <x-ui.card class="p-0 overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="m-cards min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50/50">
                 <tr>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider">Mã Phòng</th>
@@ -76,19 +76,19 @@
                         <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900">
                             {{ $room->code }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
+                        <td data-label="Loại" class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
                             {{ $room->type }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
+                        <td data-label="Khu vực" class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
                             {{ $room->area->name ?? '-' }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900">
+                        <td data-label="Giá ngày" class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900">
                             {{ number_format($room->price_day, 0, ',', '.') }}đ
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-emerald-600">
+                        <td data-label="Giá HĐ/tháng" class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-emerald-600">
                             {{ $room->price_month ? number_format($room->price_month, 0, ',', '.') . 'đ' : '-' }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Trạng thái" class="px-6 py-4 whitespace-nowrap">
                             @php
                                     $statusVariant = match($room->status) {
                                     'active' => 'green',
@@ -109,7 +109,7 @@
                                 {{ $statusLabel }}
                             </x-ui.badge>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                        <td class="m-actions px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                              <x-ui.button wire:click="edit({{ $room->id }})" variant="secondary" size="sm">
                                 Sửa
                             </x-ui.button>
@@ -132,10 +132,10 @@
 
     <!-- Create/Edit Modal -->
     <x-ui.modal name="showModal" :title="$editingRoomId ? 'Chỉnh sửa Phòng' : 'Thêm Phòng mới'">
-        <form wire:submit="save" class="space-y-4 p-4 sm:p-0">
+        <form wire:submit="save" class="space-y-4">
 
 
-            <div class="grid grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {{-- Col 1: Area & Status --}}
                 <div class="space-y-4">
                      <div class="space-y-1">

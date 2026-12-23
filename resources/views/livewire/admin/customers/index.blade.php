@@ -1,6 +1,6 @@
 <div>
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Quản lý Khách hàng</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight">Quản lý Khách hàng</h1>
         <x-ui.button wire:click="create" variant="primary" size="md">
             + Thêm khách hàng mới
         </x-ui.button>
@@ -37,7 +37,7 @@
     </x-ui.filter-group>
 
     <x-ui.card class="p-0 overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="m-cards min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50/50">
                 <tr>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider">Họ và Tên</th>
@@ -53,7 +53,7 @@
                 @foreach ($customers as $customer)
                     <tr class="hover:bg-gray-50/50 transition-colors">
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <div class="text-[13px] font-bold text-gray-900">{{ $customer->name }}</div>
                                 @if($customer->gender)
                                     <span class="text-[10px] px-1.5 py-0.5 rounded-full {{ $customer->gender === 'male' ? 'bg-blue-50 text-blue-600 border border-blue-100' : ($customer->gender === 'female' ? 'bg-pink-50 text-pink-600 border border-pink-100' : 'bg-gray-50 text-gray-600 border border-gray-100') }}">
@@ -70,11 +70,11 @@
                                 SN: {{ $customer->birthday ? \Carbon\Carbon::parse($customer->birthday)->format('d/m/Y') : '-' }}
                             </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Liên hệ" class="px-6 py-4 whitespace-nowrap">
                             <div class="text-[13px] text-gray-900">{{ $customer->phone }}</div>
                             <div class="text-[11px] text-gray-500">{{ $customer->email }}</div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Phòng" class="px-6 py-4 whitespace-nowrap">
                             @if($customer->bookings->first())
                                 @php $activeBooking = $customer->bookings->first(); @endphp
                                 <div class="text-[13px] font-black {{ $activeBooking->status === 'checked_in' ? 'text-green-600' : 'text-blue-600' }}">
@@ -87,10 +87,10 @@
                                 <span class="text-gray-300 text-xs">-</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900">
+                        <td data-label="Giấy tờ" class="{{ $customer->identity_id ? '' : 'm-hide' }} px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900 break-all">
                             {{ $customer->identity_id }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Hạn visa" class="{{ $customer->visa_expiry ? '' : 'm-hide' }} px-6 py-4 whitespace-nowrap">
                             @if($customer->visa_expiry)
                                 @php
                                     $expiry = \Carbon\Carbon::parse($customer->visa_expiry);
@@ -107,14 +107,14 @@
                             @endif
                         </td>
 
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Quốc tịch" class="{{ $customer->nationality ? '' : 'm-hide' }} px-6 py-4 whitespace-nowrap">
                             @if($customer->nationality)
                                 <div class="text-[11px] font-black text-indigo-600 uppercase tracking-tighter">🌍 {{ $customer->nationality }}</div>
                             @else
                                 <span class="text-gray-300 text-xs">-</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                        <td class="m-actions px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                              <x-ui.button wire:click="edit({{ $customer->id }})" variant="secondary" size="sm">
                                 Sửa
                             </x-ui.button>
@@ -137,7 +137,7 @@
 
     <!-- Create/Edit Modal -->
     <x-ui.modal name="showModal" :title="$editingCustomerId ? 'Chỉnh sửa Khách hàng' : 'Thêm Khách hàng mới'">
-        <form wire:submit="save" class="space-y-4 p-4 sm:p-0">
+        <form wire:submit="save" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Col 1 --}}
                 <div class="space-y-4">

@@ -24,6 +24,19 @@
     .booking-confirmation-page .sig-line{width:160px;height:1px;background:#d4c9b0;margin:14px 0 8px auto}
     .booking-confirmation-page .sig-name{font-size:16px;font-style:italic}
     .booking-confirmation-page .sig-company{font-size:12px;color:#b8975a;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+    /* Xem trước trên điện thoại (không ảnh hưởng bản in) */
+    @media screen and (max-width: 640px){
+        .booking-confirmation-page{padding:56px 16px 24px}
+        .booking-confirmation-page .header-lux{gap:10px}
+        .booking-confirmation-page .logo-img{width:56px}
+        .booking-confirmation-page .qr-box-lux{width:48px;height:48px}
+        .booking-confirmation-page .hotel-name{font-size:14px}
+        .booking-confirmation-page .hotel-contact{font-size:11px;line-height:1.6}
+        .booking-confirmation-page .title-label{font-size:18px;letter-spacing:.08em}
+        .booking-confirmation-page .details-table{font-size:12.5px}
+        .booking-confirmation-page .details-table td{padding:8px 10px}
+        .booking-confirmation-page .details-table .label{white-space:normal;width:34%}
+    }
 </style>
 <div class="booking-confirmation-page" id="bfConfirmation">
     <div class="header-lux">

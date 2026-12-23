@@ -41,3 +41,65 @@ html {
         @apply bg-white rounded-2xl border border-gray-100 shadow-xl shadow-gray-200/50 overflow-hidden;
     }
 }
+
+/* ================= MOBILE APP-LIKE ================= */
+/* (CSS ngoài @layer => ưu tiên cao hơn utility của Tailwind, chỉ áp dụng trong media query) */
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (max-width: 1023.98px) {
+    html { -webkit-tap-highlight-color: transparent; }
+    /* iOS tự zoom khi focus input có font < 16px -> giữ 16px trên mobile */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea { font-size: 16px !important; }
+}
+
+/*
+ * .m-cards: bảng tự chuyển thành danh sách thẻ trên điện thoại (không scroll ngang).
+ *  - <td> không có data-label  => dòng tiêu đề, full width
+ *  - <td data-label="...">     => dòng "nhãn ....... giá trị"
+ *  - <td class="m-actions">    => hàng nút thao tác
+ *  - <td class="m-hide">       => ẩn trên mobile
+ */
+@media (max-width: 767.98px) {
+    .m-cards, .m-cards tbody, .m-cards tr, .m-cards td { display: block; width: 100%; }
+    .m-cards thead { display: none; }
+    .m-cards tr { padding: .75rem 1rem; }
+    .m-cards td {
+        padding: .15rem 0 !important;
+        border: 0 !important;
+        white-space: normal !important;
+        text-align: left;
+        max-width: none;
+    }
+    .m-cards td[data-label] {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .75rem;
+        text-align: right;
+    }
+    .m-cards td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        text-align: left;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: #9ca3af;
+    }
+    .m-cards td.m-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .5rem;
+        padding-top: .5rem !important;
+    }
+    .m-cards td.m-actions > * { margin: 0 !important; }
+    .m-cards td.m-hide { display: none; }
+    .m-cards tfoot { display: block; }
+    .m-cards tfoot tr { display: flex; justify-content: space-between; gap: .75rem; }
+    .m-cards tfoot td { width: auto; }
+}

@@ -1,6 +1,6 @@
 <div>
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Quản lý Tòa nhà</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight">Quản lý Tòa nhà</h1>
         <x-ui.button wire:click="create" variant="primary" size="md">
             + Thêm Tòa nhà
         </x-ui.button>
@@ -14,7 +14,7 @@
     @endif
 
     <x-ui.card class="p-0 overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="m-cards min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50/50">
                 <tr>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider">Tên Tòa nhà</th>
@@ -29,13 +29,13 @@
                         <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900">
                             {{ $area->name }}
                         </td>
-                        <td class="px-6 py-4 text-[13px] text-gray-900 max-w-xs truncate">
+                        <td class="px-6 py-4 text-[13px] text-gray-500 md:text-gray-900 max-w-xs truncate">
                             {{ $area->description }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
+                        <td data-label="Số phòng" class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
                             {{ $area->rooms_count ?? 0 }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                        <td class="m-actions px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                             <x-ui.button wire:click="edit({{ $area->id }})" variant="secondary" size="sm">
                                 Sửa
                             </x-ui.button>
@@ -58,7 +58,7 @@
 
     <!-- Create/Edit Modal -->
     <x-ui.modal name="showModal" :title="$editingAreaId ? 'Chỉnh sửa Tòa nhà' : 'Thêm Tòa nhà mới'">
-        <form wire:submit="save" class="space-y-4 p-4 sm:p-0">
+        <form wire:submit="save" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-4">
                     <div class="space-y-1">

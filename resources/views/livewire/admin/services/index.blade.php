@@ -1,6 +1,6 @@
 <div>
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Quản lý Dịch vụ</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight">Quản lý Dịch vụ</h1>
         <x-ui.button wire:click="create" variant="primary" size="md">
             + Thêm Dịch vụ mới
         </x-ui.button>
@@ -26,8 +26,8 @@
         </x-ui.filter-item>
     </x-ui.filter-group>
 
-    <x-ui.card class="p-0 overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200">
+    <x-ui.card class="p-0 overflow-x-auto">
+        <table class="m-cards min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50/50">
                 <tr>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-900 uppercase tracking-wider">Tên dịch vụ</th>
@@ -44,23 +44,23 @@
                         <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-gray-900">
                             {{ $service->name }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
+                        <td data-label="Loại" class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
                             <x-ui.badge :variant="$service->type === 'meter' ? 'blue' : 'gray'">
                                 {{ $service->type === 'meter' ? 'Theo số' : 'Cố định' }}
                             </x-ui.badge>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900 font-bold">
+                        <td data-label="Đơn giá" class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900 font-bold">
                             {{ number_format($service->unit_price, 0, ',', '.') }}đ
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
+                        <td data-label="Đơn vị" class="px-6 py-4 whitespace-nowrap text-[13px] text-gray-900">
                             {{ $service->unit_name }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Trạng thái" class="px-6 py-4 whitespace-nowrap">
                             <x-ui.badge :variant="$service->is_active ? 'green' : 'red'">
                                 {{ $service->is_active ? 'Hoạt động' : 'Tạm dừng' }}
                             </x-ui.badge>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                        <td class="m-actions px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                             <x-ui.button wire:click="edit({{ $service->id }})" variant="secondary" size="sm">
                                 Sửa
                             </x-ui.button>

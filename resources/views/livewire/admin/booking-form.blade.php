@@ -12,15 +12,15 @@
 @if($show)
 <div class="fixed inset-0 z-[100] overflow-y-auto" x-data x-on:keydown.escape.window="$wire.close()">
     <div class="fixed inset-0 bg-gray-900/60" wire:click="close"></div>
-    <div class="relative min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-6">
-        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden">
+    <div class="relative min-h-screen flex items-start sm:items-center justify-center p-0 sm:p-6">
+        <div class="relative bg-white sm:rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col h-[100dvh] sm:h-auto">
 
             {{-- HEADER --}}
-            <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between gap-3">
+            <div class="shrink-0 bg-slate-800 text-white px-4 sm:px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     @if($booking)
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xl font-black">Phòng {{ $booking->room->code ?? '-' }}</span>
+                            <span class="text-lg sm:text-xl font-black">Phòng {{ $booking->room->code ?? '-' }}</span>
                             <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded {{ $statusColors[$booking->status] ?? 'bg-gray-500' }}">{{ \App\Models\Booking::STATUS_LABELS[$booking->status] ?? $booking->status }}</span>
                             <span class="text-[10px] uppercase text-slate-300">{{ $booking->isContract() ? 'Hợp đồng tháng' : 'Thuê ngày' }}</span>
                         </div>
@@ -31,16 +31,16 @@
                         <div class="text-lg font-black">Đặt phòng mới</div>
                     @endif
                 </div>
-                <button type="button" wire:click="close" class="p-1 hover:bg-white/10 rounded-lg">
+                <button type="button" wire:click="close" class="shrink-0 p-2 -mr-1 hover:bg-white/10 rounded-lg" aria-label="Đóng">
                     <x-icon name="heroicon-o-x-mark" class="h-6 w-6" />
                 </button>
             </div>
 
             {{-- TABS --}}
-            <div class="flex border-b border-gray-200 px-5 bg-white">
-                <button type="button" wire:click="$set('tab', 'info')" class="px-4 py-2.5 text-sm font-bold border-b-2 {{ $tab === 'info' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">Thông tin</button>
+            <div class="shrink-0 flex border-b border-gray-200 px-2 sm:px-5 bg-white">
+                <button type="button" wire:click="$set('tab', 'info')" class="flex-1 sm:flex-none px-3 sm:px-4 py-3 sm:py-2.5 text-sm font-bold border-b-2 {{ $tab === 'info' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">Thông tin</button>
                 @if($booking)
-                    <button type="button" wire:click="$set('tab', 'payment')" class="px-4 py-2.5 text-sm font-bold border-b-2 {{ $tab === 'payment' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
+                    <button type="button" wire:click="$set('tab', 'payment')" class="flex-1 sm:flex-none px-3 sm:px-4 py-3 sm:py-2.5 whitespace-nowrap text-sm font-bold border-b-2 {{ $tab === 'payment' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
                         Dịch vụ & Thanh toán
                         @if($sum && $sum['contract'] && collect($sum['periods'])->contains(fn($p) => !$p['txn'] && $p['days'] <= 3))
                             <span class="ml-1 inline-block w-2 h-2 rounded-full bg-red-500"></span>
@@ -51,11 +51,11 @@
                 @endif
             </div>
 
-            <div class="p-5 max-h-[calc(100vh-200px)] overflow-y-auto bg-gray-50/60">
+            <div class="flex-1 min-h-0 p-3 sm:p-5 sm:flex-none sm:max-h-[calc(100vh-200px)] overflow-y-auto overscroll-contain bg-gray-50/60">
 
             {{-- ================= TAB THÔNG TIN ================= --}}
             @if($tab === 'info')
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-5">
                     {{-- Đặt phòng --}}
                     <div class="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
                         <h4 class="text-xs font-black text-gray-700 uppercase">Đặt phòng</h4>
@@ -84,11 +84,11 @@
                                 </div>
                             </div>
 
-                            <div>
+                            <div class="col-span-2 sm:col-span-1">
                                 <x-ui.select-date wire:model.live="check_in" label="Ngày nhận *" />
                                 @error('check_in')<span class="text-[11px] text-red-500">{{ $message }}</span>@enderror
                             </div>
-                            <div>
+                            <div class="col-span-2 sm:col-span-1">
                                 <x-ui.select-date wire:model.live="check_out" :label="$price_type === 'month' ? 'Ngày trả (nếu có)' : 'Ngày trả *'" />
                                 @error('check_out')<span class="text-[11px] text-red-500">{{ $message }}</span>@enderror
                             </div>
@@ -230,13 +230,13 @@
                                 <button type="button" wire:click="addGuest" class="text-[11px] font-bold text-blue-600 hover:underline">+ Thêm người</button>
                             </div>
                             @foreach($additional_guests as $i => $g)
-                                <div wire:key="guest-{{ $i }}" class="grid grid-cols-6 gap-1.5 mb-2 items-center bg-gray-50 rounded-lg p-2">
-                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.name" placeholder="Họ tên" class="col-span-3 rounded border-gray-300 py-1 px-2 text-xs">
-                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.identity" placeholder="CCCD/Passport" class="col-span-2 rounded border-gray-300 py-1 px-2 text-xs">
-                                    <button type="button" wire:click="removeGuest({{ $i }})" class="text-red-500 text-xs font-bold">Xoá</button>
-                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.nationality" list="bf-countries" placeholder="Quốc tịch" class="col-span-2 rounded border-gray-300 py-1 px-2 text-xs">
-                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.birthday" x-on:input="{{ $dateInput }}" placeholder="Ngày sinh" class="col-span-2 rounded border-gray-300 py-1 px-2 text-xs text-center">
-                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.visa_expiry" x-on:input="{{ $dateInput }}" placeholder="Hạn visa" class="col-span-2 rounded border-gray-300 py-1 px-2 text-xs text-center">
+                                <div wire:key="guest-{{ $i }}" class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 mb-2 items-center bg-gray-50 rounded-lg p-2">
+                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.name" placeholder="Họ tên" class="col-span-2 sm:col-span-3 min-w-0 rounded border-gray-300 py-1 px-2 text-xs">
+                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.identity" placeholder="CCCD/Passport" class="col-span-2 sm:col-span-2 min-w-0 rounded border-gray-300 py-1 px-2 text-xs">
+                                    <button type="button" wire:click="removeGuest({{ $i }})" class="order-last sm:order-none col-span-2 sm:col-span-1 py-1 text-right sm:text-center text-red-500 text-xs font-bold">Xoá</button>
+                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.nationality" list="bf-countries" placeholder="Quốc tịch" class="col-span-2 sm:col-span-2 min-w-0 rounded border-gray-300 py-1 px-2 text-xs">
+                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.birthday" x-on:input="{{ $dateInput }}" placeholder="Ngày sinh" class="col-span-1 sm:col-span-2 min-w-0 rounded border-gray-300 py-1 px-2 text-xs text-center">
+                                    <input type="text" wire:model.blur="additional_guests.{{ $i }}.visa_expiry" x-on:input="{{ $dateInput }}" placeholder="Hạn visa" class="col-span-1 sm:col-span-2 min-w-0 rounded border-gray-300 py-1 px-2 text-xs text-center">
                                 </div>
                             @endforeach
                         </div>
@@ -252,16 +252,16 @@
                 <div class="space-y-4">
                     {{-- Tóm tắt --}}
                     @if($sum['contract'])
-                        <div class="grid grid-cols-3 gap-3">
-                            <div class="bg-white border rounded-xl p-3"><p class="text-[10px] font-bold text-gray-500 uppercase">Tiền thuê / tháng</p><p class="text-lg font-black text-blue-700">{{ $money($booking->unit_price) }}đ</p></div>
-                            <div class="bg-white border rounded-xl p-3"><p class="text-[10px] font-bold text-gray-500 uppercase">Cọc đang giữ</p><p class="text-lg font-black text-indigo-700">{{ $money($sum['depositHeld']) }}đ</p></div>
-                            <div class="bg-white border rounded-xl p-3"><p class="text-[10px] font-bold text-gray-500 uppercase">Dịch vụ chưa thu</p><p class="text-lg font-black text-orange-600">{{ $money($sum['unbilledTotal']) }}đ</p></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+                            <div class="bg-white border rounded-xl px-3 py-2 sm:p-3 flex items-center justify-between gap-2 sm:block"><p class="text-[10px] font-bold text-gray-500 uppercase">Tiền thuê / tháng</p><p class="text-base sm:text-lg font-black text-blue-700">{{ $money($booking->unit_price) }}đ</p></div>
+                            <div class="bg-white border rounded-xl px-3 py-2 sm:p-3 flex items-center justify-between gap-2 sm:block"><p class="text-[10px] font-bold text-gray-500 uppercase">Cọc đang giữ</p><p class="text-base sm:text-lg font-black text-indigo-700">{{ $money($sum['depositHeld']) }}đ</p></div>
+                            <div class="bg-white border rounded-xl px-3 py-2 sm:p-3 flex items-center justify-between gap-2 sm:block"><p class="text-[10px] font-bold text-gray-500 uppercase">Dịch vụ chưa thu</p><p class="text-base sm:text-lg font-black text-orange-600">{{ $money($sum['unbilledTotal']) }}đ</p></div>
                         </div>
                     @else
-                        <div class="grid grid-cols-3 gap-3">
-                            <div class="bg-white border rounded-xl p-3"><p class="text-[10px] font-bold text-gray-500 uppercase">Phải thu (phòng + DV)</p><p class="text-lg font-black text-gray-800">{{ $money($sum['due']) }}đ</p></div>
-                            <div class="bg-white border rounded-xl p-3"><p class="text-[10px] font-bold text-gray-500 uppercase">Đã thu (gồm cọc)</p><p class="text-lg font-black text-green-700">{{ $money($sum['paid']) }}đ</p></div>
-                            <div class="rounded-xl p-3 {{ $sum['remaining'] > 0 ? 'bg-orange-500 text-white' : 'bg-green-600 text-white' }}"><p class="text-[10px] font-bold uppercase opacity-80">{{ $sum['remaining'] >= 0 ? 'Còn lại' : 'Thu thừa (cần hoàn)' }}</p><p class="text-lg font-black">{{ $money(abs($sum['remaining'])) }}đ</p></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+                            <div class="bg-white border rounded-xl px-3 py-2 sm:p-3 flex items-center justify-between gap-2 sm:block"><p class="text-[10px] font-bold text-gray-500 uppercase">Phải thu (phòng + DV)</p><p class="text-base sm:text-lg font-black text-gray-800">{{ $money($sum['due']) }}đ</p></div>
+                            <div class="bg-white border rounded-xl px-3 py-2 sm:p-3 flex items-center justify-between gap-2 sm:block"><p class="text-[10px] font-bold text-gray-500 uppercase">Đã thu (gồm cọc)</p><p class="text-base sm:text-lg font-black text-green-700">{{ $money($sum['paid']) }}đ</p></div>
+                            <div class="rounded-xl px-3 py-2 sm:p-3 flex items-center justify-between gap-2 sm:block {{ $sum['remaining'] > 0 ? 'bg-orange-500 text-white' : 'bg-green-600 text-white' }}"><p class="text-[10px] font-bold uppercase opacity-80">{{ $sum['remaining'] >= 0 ? 'Còn lại' : 'Thu thừa (cần hoàn)' }}</p><p class="text-base sm:text-lg font-black">{{ $money(abs($sum['remaining'])) }}đ</p></div>
                         </div>
                     @endif
 
@@ -269,7 +269,7 @@
                     @if($sum['contract'])
                         <div class="bg-white border rounded-xl overflow-hidden">
                             <div class="px-4 py-2 bg-slate-100 text-xs font-black text-slate-700 uppercase">Kỳ thanh toán (đến hạn đúng ngày {{ $booking->check_in->format('d') }} hàng tháng)</div>
-                            <table class="w-full text-sm">
+                            <table class="m-cards w-full text-sm">
                                 <thead class="bg-gray-50 text-[10px] uppercase text-gray-500">
                                     <tr><th class="px-3 py-2 text-left">Kỳ</th><th class="px-3 py-2 text-left">Đến hạn</th><th class="px-3 py-2 text-left">Trạng thái</th><th class="px-3 py-2 text-right">Thao tác</th></tr>
                                 </thead>
@@ -277,7 +277,7 @@
                                     @forelse($sum['periods'] as $p)
                                         <tr wire:key="period-{{ $p['due']->toDateString() }}" class="{{ !$p['txn'] && $p['days'] < 0 ? 'bg-red-50' : (!$p['txn'] && $p['days'] <= 3 ? 'bg-amber-50' : '') }}">
                                             <td class="px-3 py-2 font-bold">Kỳ {{ $p['no'] }}</td>
-                                            <td class="px-3 py-2">{{ $p['due']->format('d/m/Y') }}</td>
+                                            <td data-label="Đến hạn" class="px-3 py-2">{{ $p['due']->format('d/m/Y') }}</td>
                                             <td class="px-3 py-2">
                                                 @if($p['txn'])
                                                     <span class="inline-flex items-center gap-1 text-[11px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">✓ Đã thanh toán</span>
@@ -290,12 +290,12 @@
                                                     <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Chưa thanh toán · còn {{ $p['days'] }} ngày</span>
                                                 @endif
                                             </td>
-                                            <td class="px-3 py-2 text-right whitespace-nowrap">
-                                                <button type="button" wire:click="printInvoice('{{ $p['due']->toDateString() }}')" class="text-[11px] font-bold text-gray-600 hover:underline mr-2">Hoá đơn</button>
+                                            <td class="m-actions px-3 py-2 text-right whitespace-nowrap">
+                                                <button type="button" wire:click="printInvoice('{{ $p['due']->toDateString() }}')" class="px-1 py-1 text-[11px] font-bold text-gray-600 hover:underline mr-2">Hoá đơn</button>
                                                 @if($p['txn'])
-                                                    <button type="button" wire:click="deletePayment({{ $p['txn']->id }})" wire:confirm="Huỷ ghi nhận thanh toán kỳ này?" class="text-[11px] font-bold text-red-500 hover:underline">Huỷ</button>
+                                                    <button type="button" wire:click="deletePayment({{ $p['txn']->id }})" wire:confirm="Huỷ ghi nhận thanh toán kỳ này?" class="px-1 py-1 text-[11px] font-bold text-red-500 hover:underline">Huỷ</button>
                                                 @else
-                                                    <button type="button" wire:click="openPay('{{ $p['due']->toDateString() }}')" class="text-[11px] font-bold text-white bg-green-600 hover:bg-green-700 px-2.5 py-1 rounded">Xác nhận đã thu</button>
+                                                    <button type="button" wire:click="openPay('{{ $p['due']->toDateString() }}')" class="text-[11px] font-bold text-white bg-green-600 hover:bg-green-700 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded">Xác nhận đã thu</button>
                                                 @endif
                                             </td>
                                         </tr>
@@ -365,16 +365,16 @@
                             <h4 class="text-xs font-black text-gray-700 uppercase">Dịch vụ / phụ thu</h4>
 
                             @foreach($meterServices as $svc)
-                                <div wire:key="meter-{{ $svc->id }}" class="flex items-end gap-2">
-                                    <div class="w-24 text-xs font-bold text-gray-700 pb-2">{{ $svc->name }}<div class="text-[10px] font-normal text-gray-400">{{ $money($svc->unit_price) }}đ/{{ $svc->unit_name }}</div></div>
-                                    <div class="flex-1"><label class="{{ $lbl }}">Số đầu</label><input type="text" wire:model="meter_inputs.{{ $svc->id }}.start" placeholder="{{ $lastIndexes[$svc->id] ?? 0 }}" class="{{ $inp }} text-center"></div>
-                                    <div class="flex-1"><label class="{{ $lbl }}">Số cuối</label><input type="text" wire:model="meter_inputs.{{ $svc->id }}.end" class="{{ $inp }} text-center font-bold border-blue-400"></div>
-                                    <button type="button" wire:click="saveMeter({{ $svc->id }})" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold">Chốt</button>
+                                <div wire:key="meter-{{ $svc->id }}" class="flex flex-wrap sm:flex-nowrap items-end gap-2">
+                                    <div class="w-full sm:w-24 text-xs font-bold text-gray-700 sm:pb-2">{{ $svc->name }}<div class="text-[10px] font-normal text-gray-400">{{ $money($svc->unit_price) }}đ/{{ $svc->unit_name }}</div></div>
+                                    <div class="flex-1 min-w-0"><label class="{{ $lbl }}">Số đầu</label><input type="text" wire:model="meter_inputs.{{ $svc->id }}.start" placeholder="{{ $lastIndexes[$svc->id] ?? 0 }}" class="{{ $inp }} text-center"></div>
+                                    <div class="flex-1 min-w-0"><label class="{{ $lbl }}">Số cuối</label><input type="text" wire:model="meter_inputs.{{ $svc->id }}.end" class="{{ $inp }} text-center font-bold border-blue-400"></div>
+                                    <button type="button" wire:click="saveMeter({{ $svc->id }})" class="shrink-0 px-3 py-2 sm:py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold">Chốt</button>
                                 </div>
                             @endforeach
 
-                            <div class="flex items-end gap-2 pt-2 border-t">
-                                <div class="flex-1">
+                            <div class="flex flex-wrap sm:flex-nowrap items-end gap-2 pt-2 border-t">
+                                <div class="w-full sm:w-auto sm:flex-1 min-w-0">
                                     <label class="{{ $lbl }}">Khoản phí</label>
                                     <select wire:model="fee_service_id" class="{{ $inp }}">
                                         <option value="">Phụ thu khác (tự nhập)</option>
@@ -383,11 +383,11 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="w-14"><label class="{{ $lbl }}">SL</label><input type="number" min="1" wire:model="fee_qty" class="{{ $inp }} text-center"></div>
-                                <div class="w-28"><label class="{{ $lbl }}">Đơn giá</label><input type="text" wire:model="fee_amount" x-on:input="{{ $moneyInput }}" placeholder="mặc định" class="{{ $inp }} text-right"></div>
+                                <div class="w-16 sm:w-14 shrink-0"><label class="{{ $lbl }}">SL</label><input type="number" min="1" wire:model="fee_qty" class="{{ $inp }} text-center"></div>
+                                <div class="flex-1 sm:flex-none sm:w-28 min-w-0"><label class="{{ $lbl }}">Đơn giá</label><input type="text" wire:model="fee_amount" x-on:input="{{ $moneyInput }}" placeholder="mặc định" class="{{ $inp }} text-right"></div>
                             </div>
                             <div class="flex gap-2">
-                                <input type="text" wire:model="fee_note" placeholder="Ghi chú (vd: giặt ủi, thêm đêm...)" class="{{ $inp }}">
+                                <input type="text" wire:model="fee_note" placeholder="Ghi chú (vd: giặt ủi, thêm đêm...)" class="{{ $inp }} min-w-0">
                                 <button type="button" wire:click="addFee" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold whitespace-nowrap">+ Thêm</button>
                             </div>
 
@@ -463,14 +463,14 @@
             </div>
 
             {{-- FOOTER --}}
-            <div class="px-5 py-3 bg-white border-t flex items-center gap-2">
+            <div class="shrink-0 px-3 sm:px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 bg-white border-t flex flex-wrap items-center gap-x-2 gap-y-2">
                 @if($booking)
-                    <button type="button" wire:click="delete" wire:confirm="Xoá đặt phòng này? Thông tin khách sẽ bị xoá (phiếu thu chi vẫn giữ)." class="text-sm font-bold text-red-500 hover:text-red-700">Xoá</button>
-                    <button type="button" wire:click="printConfirmation" class="ml-2 text-sm font-bold text-indigo-600 hover:text-indigo-800">🖨 In xác nhận</button>
+                    <button type="button" wire:click="delete" wire:confirm="Xoá đặt phòng này? Thông tin khách sẽ bị xoá (phiếu thu chi vẫn giữ)." class="px-1 py-1 text-sm font-bold text-red-500 hover:text-red-700">Xoá</button>
+                    <button type="button" wire:click="printConfirmation" class="ml-2 px-1 py-1 text-sm font-bold text-indigo-600 hover:text-indigo-800 whitespace-nowrap">🖨 In xác nhận</button>
                 @endif
-                <div class="ml-auto flex items-center gap-3">
-                    <button type="button" wire:click="close" class="text-sm font-bold text-gray-500 hover:text-gray-700">Đóng</button>
-                    <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save" class="px-6 py-2 rounded-lg text-sm font-black text-white uppercase disabled:opacity-50 {{ in_array($status, ['checked_out', 'cancelled']) ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700' }}">
+                <div class="ml-auto flex items-center gap-3 w-full sm:w-auto">
+                    <button type="button" wire:click="close" class="hidden sm:inline text-sm font-bold text-gray-500 hover:text-gray-700">Đóng</button>
+                    <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save" class="flex-1 sm:flex-none px-6 py-3 sm:py-2 rounded-lg text-sm font-black text-white uppercase disabled:opacity-50 {{ in_array($status, ['checked_out', 'cancelled']) ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700' }}">
                         <span wire:loading.remove wire:target="save">{{ $status === 'checked_out' ? 'Trả phòng & xoá' : ($status === 'cancelled' ? 'Huỷ & xoá' : ($bookingId ? 'Lưu' : 'Tạo đặt phòng')) }}</span>
                         <span wire:loading wire:target="save">Đang lưu...</span>
                     </button>
@@ -485,9 +485,9 @@
 @if($printMode)
 <div class="fixed inset-0 z-[130] overflow-y-auto">
     <div class="fixed inset-0 bg-black/60 print:hidden" wire:click="closePrint"></div>
-    <div class="relative min-h-screen flex items-center justify-center p-4">
-        <div class="relative bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-            <div class="absolute top-3 right-3 flex gap-2 print:hidden">
+    <div class="relative min-h-screen flex items-center justify-center p-2 sm:p-4">
+        <div class="relative bg-white rounded-xl shadow-2xl max-w-3xl w-full overflow-hidden">
+            <div class="absolute top-3 right-3 z-10 flex gap-2 print:hidden">
                 @if($printMode === 'confirmation')
                     <button onclick="printBookingConfirmation('bfConfirmation')" class="bg-blue-600 text-white rounded-full p-2"><x-icon name="heroicon-o-printer" class="h-5 w-5" /></button>
                 @else

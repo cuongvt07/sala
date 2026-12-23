@@ -9,8 +9,12 @@
     <style>
         /* Custom styles for Booking Calendar Grid */
         .booking-calendar-container {
+            --room-w: 150px;
+            --day-w: 48px;
             position: relative;
             overflow: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
             max-height: calc(100vh - 180px);
             border: 1px solid #d1d5db;
             border-radius: 0.5rem;
@@ -132,6 +136,19 @@
         }
 
         /* Legend Badge */
+        /* Điện thoại: cột hẹp hơn, lịch cao gần hết màn hình (vuốt ngang chỉ trong khung lịch) */
+        @media (max-width: 767.98px) {
+            .booking-calendar-container {
+                --room-w: 74px;
+                --day-w: 40px;
+                max-height: calc(100dvh - 11rem);
+            }
+            .room-info { padding: 4px 6px; }
+            .room-price { display: none; }
+            .room-type { font-size: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .booking-bar:hover { transform: none; }
+        }
+
         .legend-badge {
             display: inline-flex;
             align-items: center;
@@ -146,28 +163,28 @@
 
     <!-- Header & Controls -->
     <div class="flex flex-col gap-4">
-        <div class="flex flex-wrap justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 gap-4">
-                    <h2 class="text-2xl font-bold text-gray-800">
+        <div class="flex flex-wrap justify-between items-center bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-100 gap-3 sm:gap-4">
+                <h2 class="w-full sm:w-auto text-center sm:text-left text-base sm:text-2xl font-bold text-gray-800">
                     Từ {{ \Carbon\Carbon::parse($startDate ?? now())->format('d/m/Y') }} đến {{ \Carbon\Carbon::parse($startDate ?? now())->addDays(29)->format('d/m/Y') }}
                 </h2>
 
-            <div class="flex gap-2">
-                <button wire:click="prevMonth" class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors">
-                    ‹ 30 ngày trước
+            <div class="grid grid-cols-3 sm:flex gap-2 w-full sm:w-auto">
+                <button wire:click="prevMonth" class="px-3 py-2 sm:py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 bg-gray-50 sm:bg-transparent hover:bg-gray-100 rounded-lg transition-colors whitespace-nowrap">
+                    ‹ <span class="sm:hidden">Trước</span><span class="hidden sm:inline">30 ngày trước</span>
                 </button>
-                <button wire:click="goToToday" class="px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                <button wire:click="goToToday" class="px-3 py-2 sm:py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors whitespace-nowrap">
                     Hôm nay
                 </button>
-                <button wire:click="nextMonth" class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors">
-                    30 ngày sau ›
+                <button wire:click="nextMonth" class="px-3 py-2 sm:py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 bg-gray-50 sm:bg-transparent hover:bg-gray-100 rounded-lg transition-colors whitespace-nowrap">
+                    <span class="sm:hidden">Sau</span><span class="hidden sm:inline">30 ngày sau</span> ›
                 </button>
             </div>
         </div>
 
         <!-- Filters -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-8 items-start md:items-center transition-all duration-300 hover:shadow-md">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row md:flex-wrap gap-4 md:gap-8 items-stretch md:items-center transition-all duration-300 hover:shadow-md">
             <!-- Khu vực/Toà nhà -->
-            <div class="flex-1 space-y-3">
+            <div class="flex-1 min-w-0 space-y-3">
                 <div class="flex items-center gap-2 text-gray-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-10V4m0 10V4m-4 10h4m-4 4h4m-4 4h4m-4 0V4"></path></svg>
                     <label class="text-[10px] font-black uppercase tracking-widest">Lọc theo toà nhà</label>
@@ -194,8 +211,8 @@
             <div class="hidden md:block w-px h-12 bg-gray-100"></div>
 
             <!-- Tìm phòng trống -->
-            <div class="flex flex-wrap items-center gap-4">
-                <div class="space-y-3">
+            <div class="flex items-end gap-2 sm:gap-4">
+                <div class="space-y-3 flex-1 sm:flex-none min-w-0">
                     <div class="flex items-center gap-2 text-gray-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <label class="text-[10px] font-black uppercase tracking-widest text-blue-600">Tìm phòng trống theo ngày</label>
@@ -218,7 +235,7 @@
                 <!-- Xoá lọc -->
                 @if(!empty($filter_areas) || !empty($filter_start_date) || !empty($filter_end_date))
                     <button wire:click="$set('filter_areas', []); $set('filter_start_date', ''); $set('filter_end_date', '');"
-                            class="mt-6 p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 group"
+                            class="shrink-0 p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 group"
                             title="Xoá tất cả bộ lọc">
                         <svg class="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -227,7 +244,7 @@
 
             {{-- ===== GỢI Ý NỐI PHÒNG (khi không có phòng trống suốt kỳ) ===== --}}
             @if(!empty($roomChain) && !$roomChain['single'] && count($roomChain['segments']) > 0)
-                <div class="mt-3 rounded-xl border p-3 {{ $roomChain['possible'] ? 'bg-amber-50 border-amber-200' : 'bg-red-50 border-red-200' }}">
+                <div class="md:basis-full mt-3 rounded-xl border p-3 {{ $roomChain['possible'] ? 'bg-amber-50 border-amber-200' : 'bg-red-50 border-red-200' }}">
                     @if($roomChain['possible'])
                         <div class="flex items-center gap-2 mb-2">
                             <span class="text-[11px] font-black uppercase tracking-widest text-amber-700">🔗 Gợi ý nối phòng</span>
@@ -257,14 +274,14 @@
 
         <span class="legend-badge bg-yellow-400 text-yellow-900 shadow-sm">Chờ lấy phòng</span>
         <span class="legend-badge bg-green-500 text-white shadow-sm">Đã nhận phòng</span>
-        <span class="text-[11px] text-gray-400 self-center">Bấm ô trống để đặt phòng · bấm thanh booking để xem/sửa/thu tiền</span>
+        <span class="hidden sm:inline text-[11px] text-gray-400 self-center">Bấm ô trống để đặt phòng · bấm thanh booking để xem/sửa/thu tiền</span>
     </div>
 
     <!-- Calendar Grid -->
     <div class="booking-calendar-container shadow-sm">
         @php
             $daysCount = count($this->daysInMonth);
-            $gridTemplate = "150px repeat({$daysCount}, 48px)";
+            $gridTemplate = "var(--room-w) repeat({$daysCount}, var(--day-w))";
             $rowIndex = 1;
         @endphp
 
@@ -301,7 +318,7 @@
                 <div wire:key="area-{{ Str::slug($areaName) }}" class="contents">
                 {{-- Area Header --}}
                 <div class="area-header" style="grid-column: 1 / -1; grid-row: {{ $rowIndex }};">
-                    {{ $areaName }}
+                    <span class="sticky left-3 inline-block">{{ $areaName }}</span>
                 </div>
                 @php $rowIndex++; @endphp
 
@@ -361,7 +378,7 @@
 
                             <div wire:key="booking-bar-{{ $booking->id }}" wire:click="$dispatch('open-booking', { id: {{ $booking->id }} })"
                                  class="booking-bar {{ $bkClass }} group absolute pointer-events-auto shadow-sm hover:brightness-110 hover:shadow-md hover:scale-[1.01] transition-all duration-200 ease-in-out cursor-pointer z-10 hover:z-20"
-                                 style="left: {{ $left }}px; width: {{ $width }}px; top: {{ $top }}px; height: 28px;"
+                                 style="left: calc(var(--day-w) * {{ $booking->visual_start }}); width: max(12px, calc(var(--day-w) * {{ $booking->visual_days }})); top: {{ $top }}px; height: 28px;"
                                  title="{{ $booking->customer->name ?? '' }} · {{ $booking->check_in->format('d/m') }} → {{ $booking->check_out?->format('d/m') ?? 'HĐ' }}">
                                 <div class="px-2 w-full flex flex-col leading-tight h-full justify-center text-white relative select-none">
                                     {{-- Name: Visible if space permits --}}

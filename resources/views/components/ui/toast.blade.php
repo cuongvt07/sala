@@ -1,6 +1,6 @@
 <div x-data="toastComponent()"
      @toast.window="add($event.detail)"
-     class="fixed top-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none"
+     class="fixed top-[calc(0.75rem+env(safe-area-inset-top))] inset-x-3 sm:inset-x-auto sm:top-6 sm:right-6 z-[200] flex flex-col items-stretch sm:items-end gap-3 pointer-events-none"
      x-cloak>
     <template x-for="toast in toasts" :key="toast.id">
         <div x-show="toast.show"
@@ -10,7 +10,7 @@
              x-transition:leave="transition ease-in duration-200"
              x-transition:leave-start="opacity-100 transform translate-x-0 scale-100"
              x-transition:leave-end="opacity-0 transform translate-x-8 scale-95"
-             class="pointer-events-auto flex items-center gap-4 px-5 py-4 rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] border min-w-[320px] max-w-md bg-white backdrop-blur-xl"
+             class="pointer-events-auto flex items-center gap-4 px-5 py-4 rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] border w-full sm:w-auto sm:min-w-[320px] max-w-md bg-white backdrop-blur-xl"
              :class="{
                 'border-green-100 bg-white/95': toast.type === 'success',
                 'border-red-100 bg-white/95': toast.type === 'error',

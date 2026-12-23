@@ -3,7 +3,13 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Sala Admin">
+    <link rel="apple-touch-icon" href="{{ asset('sala.png') }}">
     <title>{{ $title ?? 'Hệ thống vận hành Sala Apartment' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -23,14 +29,84 @@
     </style>
 </head>
 
-<body class="bg-gray-50 font-sans antialiased" x-data="{ sidebarOpen: true }">
+@php
+    $authUser = auth()->user();
+
+    $navItems = [
+        ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'short' => 'Tổng quan', 'icon' => 'home'],
+        ['route' => 'admin.booking-calendar', 'label' => 'Lịch đặt phòng', 'short' => 'Lịch phòng', 'icon' => 'calendar-days'],
+        ['route' => 'admin.bookings.index', 'label' => 'Quản lý đặt phòng', 'short' => 'Đặt phòng', 'icon' => 'list-bullet'],
+        ['route' => 'admin.customers.index', 'label' => 'Quản lý khách hàng', 'short' => 'Khách hàng', 'icon' => 'users'],
+        ['route' => 'admin.finance.index', 'label' => 'Sổ thu chi', 'short' => 'Thu chi', 'icon' => 'banknotes'],
+        [
+            'label' => 'Cấu hình quản trị',
+            'icon' => 'cog-6-tooth',
+            'children' => [
+                ['route' => 'admin.services.index', 'label' => 'Dịch vụ', 'icon' => 'wrench-screwdriver'],
+                ['route' => 'admin.areas.index', 'label' => 'Tòa nhà', 'icon' => 'map'],
+                ['route' => 'admin.rooms.index', 'label' => 'Phòng', 'icon' => 'building-office'],
+                ['route' => 'admin.room-maintenances.index', 'label' => 'Bảo dưỡng phòng', 'icon' => 'clipboard-document-check'],
+                ['route' => 'admin.settings.index', 'label' => 'Cài đặt hệ thống', 'icon' => 'cog-8-tooth'],
+            ]
+        ],
+        [
+            'label' => 'Nhân sự & Bảo mật',
+            'icon' => 'shield-check',
+            'children' => [
+                ['route' => 'admin.staff.index', 'label' => 'Quản lý nhân sự', 'icon' => 'user-group'],
+                ['route' => 'admin.activity-logs.index', 'label' => 'Nhật ký hoạt động', 'icon' => 'clipboard-document-list'],
+            ]
+        ],
+    ];
+
+    // Danh sách phẳng các trang user được phép vào (dùng cho menu mobile)
+    $flatNav = [];
+    foreach ($navItems as $item) {
+        if (isset($item['children'])) {
+            foreach ($item['children'] as $child) {
+                $flatNav[] = $child + ['group' => $item['label']];
+            }
+        } else {
+            $flatNav[] = $item + ['group' => null];
+        }
+    }
+    $flatNav = array_values(array_filter($flatNav, fn ($i) => $authUser->hasPermission($i['route'])));
+
+    // 4 tab chính ở thanh menu dưới (theo thứ tự ưu tiên), còn lại vào "Thêm"
+    $primaryOrder = ['admin.dashboard', 'admin.booking-calendar', 'admin.bookings.index', 'admin.finance.index', 'admin.customers.index'];
+    $mobilePrimary = [];
+    foreach ($primaryOrder as $r) {
+        foreach ($flatNav as $i) {
+            if ($i['route'] === $r) { $mobilePrimary[] = $i; }
+        }
+    }
+    $mobilePrimary = array_slice($mobilePrimary, 0, 4);
+    $primaryRoutes = array_column($mobilePrimary, 'route');
+    $mobileMore = array_values(array_filter($flatNav, fn ($i) => !in_array($i['route'], $primaryRoutes)));
+    $mobileMoreGroups = collect($mobileMore)->groupBy(fn ($i) => $i['group'] ?? 'Quản lý');
+    $moreActive = collect($mobileMore)->contains(fn ($i) => request()->routeIs($i['route']));
+    $currentNav = collect($flatNav)->first(fn ($i) => request()->routeIs($i['route']));
+    $currentTitle = $currentNav['label'] ?? 'Sala Apartment';
+
+    $roleLabel = match ($authUser->role ?? null) {
+        'super_admin' => 'Super Admin',
+        'admin' => 'Administrator',
+        'staff' => 'Nhân viên',
+        default => 'Tài khoản',
+    };
+    $userInitial = mb_strtoupper(mb_substr($authUser->name ?? 'A', 0, 1));
+@endphp
+
+<body class="bg-gray-50 font-sans antialiased" x-data="{ sidebarOpen: true, moreOpen: false }"
+      :class="moreOpen ? 'overflow-hidden' : ''">
     {{-- Thanh tiến trình tải toàn cục: phản hồi tức thì cho mọi thao tác Livewire (kể cả mở popup) --}}
     <div id="global-loading-bar"
          style="position:fixed;top:0;left:0;height:3px;width:0;opacity:0;z-index:9999;
                 background:linear-gradient(90deg,#3b82f6,#6366f1,#8b5cf6);box-shadow:0 0 10px rgba(59,130,246,.6);
                 transition:width .25s ease,opacity .3s ease;pointer-events:none;"></div>
-    <!-- Sidebar -->
-    <aside class="fixed inset-y-0 left-0 z-50 bg-slate-900 transition-all duration-300 ease-in-out"
+
+    <!-- Sidebar (chỉ desktop) -->
+    <aside class="hidden lg:block fixed inset-y-0 left-0 z-50 bg-slate-900 transition-all duration-300 ease-in-out"
         :class="sidebarOpen ? 'w-64' : 'w-16'">
 
         <!-- Logo -->
@@ -46,41 +122,12 @@
 
         <!-- Navigation -->
         <nav class="mt-4 flex flex-col gap-1 px-2" x-data="{ openGroups: [] }">
-            @php
-                $navItems = [
-                    ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'home'],
-                    ['route' => 'admin.booking-calendar', 'label' => 'Lịch đặt phòng', 'icon' => 'calendar-days'],
-                    ['route' => 'admin.bookings.index', 'label' => 'Quản lý đặt phòng', 'icon' => 'list-bullet'],
-                    ['route' => 'admin.customers.index', 'label' => 'Quản lý khách hàng', 'icon' => 'users'],
-                    ['route' => 'admin.finance.index', 'label' => 'Sổ thu chi', 'icon' => 'banknotes'],
-                    [
-                        'label' => 'Cấu hình quản trị',
-                        'icon' => 'cog-6-tooth',
-                        'children' => [
-                            ['route' => 'admin.services.index', 'label' => 'Dịch vụ', 'icon' => 'wrench-screwdriver'],
-                            ['route' => 'admin.areas.index', 'label' => 'Tòa nhà', 'icon' => 'map'],
-                            ['route' => 'admin.rooms.index', 'label' => 'Phòng', 'icon' => 'building-office'],
-                            ['route' => 'admin.room-maintenances.index', 'label' => 'Bảo dưỡng phòng', 'icon' => 'clipboard-document-check'],
-                            ['route' => 'admin.settings.index', 'label' => 'Cài đặt hệ thống', 'icon' => 'cog-8-tooth'],
-                        ]
-                    ],
-                    [
-                        'label' => 'Nhân sự & Bảo mật',
-                        'icon' => 'shield-check',
-                        'children' => [
-                            ['route' => 'admin.staff.index', 'label' => 'Quản lý nhân sự', 'icon' => 'user-group'],
-                            ['route' => 'admin.activity-logs.index', 'label' => 'Nhật ký hoạt động', 'icon' => 'clipboard-document-list'],
-                        ]
-                    ],
-                ];
-            @endphp
-
             @foreach($navItems as $item)
                 @if(isset($item['children']))
                     @php
                         // Filter children by permission
-                        $visibleChildren = array_filter($item['children'], function($child) {
-                            return auth()->user()->hasPermission($child['route']);
+                        $visibleChildren = array_filter($item['children'], function($child) use ($authUser) {
+                            return $authUser->hasPermission($child['route']);
                         });
 
                         if (empty($visibleChildren)) continue;
@@ -124,7 +171,7 @@
                     </div>
                 @else
                     {{-- Single Item --}}
-                    @if(auth()->user()->hasPermission($item['route']))
+                    @if($authUser->hasPermission($item['route']))
                         <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}"
                             class="group flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors
                                           {{ request()->routeIs($item['route']) ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}" title="{{ $item['label'] }}">
@@ -144,53 +191,157 @@
     </aside>
 
     <!-- Main Content Wrapper -->
-    <div class="flex flex-col min-h-screen transition-all duration-300 ease-in-out"
-        :class="sidebarOpen ? 'ml-64' : 'ml-16'">
+    <div class="flex flex-col min-h-screen min-w-0 overflow-x-clip transition-all duration-300 ease-in-out"
+        :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-16'">
 
         <!-- Topbar -->
-        <header class="flex h-16 items-center justify-between bg-white px-6 shadow-sm sticky top-0 z-40">
-            <!-- Sidebar Toggle -->
-            <button @click="sidebarOpen = !sidebarOpen"
-                class="rounded-md p-2 text-gray-500 hover:bg-gray-100 focus:outline-none">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur shadow-sm pt-[env(safe-area-inset-top)]">
+            <div class="flex flex-wrap items-center gap-x-3 px-4 lg:px-6 lg:h-16 lg:flex-nowrap">
+                <!-- Sidebar Toggle (desktop) -->
+                <button @click="sidebarOpen = !sidebarOpen"
+                    class="hidden lg:inline-flex rounded-md p-2 text-gray-500 hover:bg-gray-100 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
 
-            <!-- Center: Global Area Selector -->
-            <div class="flex-1 flex justify-center">
-                @livewire('admin.partials.global-area-selector')
-            </div>
-
-            <!-- Right Actions -->
-            <div class="flex items-center gap-2">
-                <form method="POST" action="{{ route('filament.admin.auth.logout') }}">
-                    @csrf
-                    <button type="submit"
-                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-all hover:bg-red-50 hover:text-red-600 group"
-                        title="Đăng xuất">
-                        <x-icon name="heroicon-o-arrow-right-on-rectangle"
-                            class="h-5 w-5 text-gray-400 group-hover:text-red-500" />
-                        <span class="hidden md:inline">Đăng xuất</span>
-                    </button>
-                </form>
-
-                <div class="h-6 w-px bg-gray-200 mx-2"></div>
-
-                <div class="flex items-center gap-3">
-                    <div class="text-sm font-semibold text-gray-700 hidden sm:block">Admin User</div>
-                    <div
-                        class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md ring-2 ring-white ring-offset-2">
-                        A
+                <!-- Brand + tiêu đề trang (mobile) -->
+                <div class="flex lg:hidden h-14 flex-1 min-w-0 items-center gap-2.5">
+                    <img src="{{ asset('sala.png') }}" alt="Sala" class="h-8 w-8 shrink-0">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 leading-none">Sala Apartment</div>
+                        <div class="text-base font-black text-gray-900 truncate leading-tight">{{ $currentTitle }}</div>
                     </div>
+                </div>
+
+                <!-- Global Area Selector: hàng riêng trên mobile, ở giữa trên desktop -->
+                <div class="order-last w-full pb-2 min-w-0 lg:order-none lg:w-auto lg:flex-1 lg:pb-0 flex lg:justify-center">
+                    @livewire('admin.partials.global-area-selector')
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <form method="POST" action="{{ route('filament.admin.auth.logout') }}" class="hidden lg:block">
+                        @csrf
+                        <button type="submit"
+                            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-all hover:bg-red-50 hover:text-red-600 group"
+                            title="Đăng xuất">
+                            <x-icon name="heroicon-o-arrow-right-on-rectangle"
+                                class="h-5 w-5 text-gray-400 group-hover:text-red-500" />
+                            <span>Đăng xuất</span>
+                        </button>
+                    </form>
+
+                    <div class="hidden lg:block h-6 w-px bg-gray-200 mx-2"></div>
+
+                    <div class="hidden lg:flex items-center gap-3">
+                        <div class="text-sm font-semibold text-gray-700">{{ $authUser->name }}</div>
+                        <div
+                            class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md ring-2 ring-white ring-offset-2">
+                            {{ $userInitial }}
+                        </div>
+                    </div>
+
+                    {{-- Avatar mobile: mở menu tài khoản --}}
+                    <button type="button" @click="moreOpen = true"
+                        class="lg:hidden w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md active:scale-95 transition"
+                        aria-label="Tài khoản">
+                        {{ $userInitial }}
+                    </button>
                 </div>
             </div>
         </header>
 
         <!-- Page Content -->
-        <main class="flex-1 p-6">
+        <main class="flex-1 min-w-0 p-3 sm:p-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-6">
             {{ $slot }}
         </main>
+    </div>
+
+    {{-- ================= MOBILE: THANH MENU DƯỚI ================= --}}
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_20px_-8px_rgba(15,23,42,0.15)] pb-[env(safe-area-inset-bottom)]"
+         aria-label="Menu chính">
+        <div class="grid h-16" style="grid-template-columns: repeat({{ count($mobilePrimary) + 1 }}, minmax(0, 1fr));">
+            @foreach($mobilePrimary as $item)
+                @php $active = request()->routeIs($item['route']); @endphp
+                <a href="{{ route($item['route']) }}"
+                   class="flex flex-col items-center justify-center gap-0.5 min-w-0 select-none active:scale-95 transition {{ $active ? 'text-blue-600' : 'text-gray-500' }}"
+                   @if($active) aria-current="page" @endif>
+                    <span class="flex items-center justify-center h-7 w-14 rounded-full transition-colors {{ $active ? 'bg-blue-100' : '' }}">
+                        <x-icon name="heroicon-{{ $active ? 's' : 'o' }}-{{ $item['icon'] }}" class="h-6 w-6" />
+                    </span>
+                    <span class="text-[10.5px] leading-tight truncate max-w-full px-1 {{ $active ? 'font-bold' : 'font-medium' }}">{{ $item['short'] ?? $item['label'] }}</span>
+                </a>
+            @endforeach
+
+            <button type="button" @click="moreOpen = true"
+                    class="flex flex-col items-center justify-center gap-0.5 min-w-0 select-none active:scale-95 transition {{ $moreActive ? 'text-blue-600' : 'text-gray-500' }}">
+                <span class="flex items-center justify-center h-7 w-14 rounded-full transition-colors {{ $moreActive ? 'bg-blue-100' : '' }}">
+                    <x-icon name="heroicon-{{ $moreActive ? 's' : 'o' }}-squares-2x2" class="h-6 w-6" />
+                </span>
+                <span class="text-[10.5px] leading-tight {{ $moreActive ? 'font-bold' : 'font-medium' }}">Thêm</span>
+            </button>
+        </div>
+    </nav>
+
+    {{-- ================= MOBILE: BẢNG "THÊM" (bottom sheet) ================= --}}
+    <div x-show="moreOpen" x-cloak class="lg:hidden fixed inset-0 z-[60]" x-on:keydown.escape.window="moreOpen = false">
+        <div x-show="moreOpen" x-transition.opacity class="absolute inset-0 bg-slate-900/50" @click="moreOpen = false"></div>
+
+        <div x-show="moreOpen"
+             x-transition:enter="transition ease-out duration-200 transform-gpu"
+             x-transition:enter-start="translate-y-full"
+             x-transition:enter-end="translate-y-0"
+             x-transition:leave="transition ease-in duration-150 transform-gpu"
+             x-transition:leave-start="translate-y-0"
+             x-transition:leave-end="translate-y-full"
+             class="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white shadow-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
+
+            <div class="sticky top-0 z-10 bg-white pt-3 pb-2 flex justify-center">
+                <button type="button" @click="moreOpen = false" class="h-1.5 w-10 rounded-full bg-gray-300" aria-label="Đóng"></button>
+            </div>
+
+            {{-- Tài khoản --}}
+            <div class="mx-4 mb-4 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 p-4 text-white">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center font-black text-lg ring-2 ring-white/30 shrink-0">
+                    {{ $userInitial }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="font-bold truncate">{{ $authUser->name }}</div>
+                    <div class="text-xs text-slate-300 truncate">{{ $roleLabel }}{{ $authUser->email ? ' · ' . $authUser->email : '' }}</div>
+                </div>
+                <img src="{{ asset('sala.png') }}" alt="" class="h-8 w-8 opacity-80 shrink-0">
+            </div>
+
+            {{-- Các chức năng --}}
+            @foreach($mobileMoreGroups as $groupName => $items)
+                <div class="px-4 mb-4">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-gray-400 mb-2 px-1">{{ $groupName }}</div>
+                    <div class="grid grid-cols-4 gap-2">
+                        @foreach($items as $item)
+                            @php $active = request()->routeIs($item['route']); @endphp
+                            <a href="{{ route($item['route']) }}"
+                               class="flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center active:scale-95 transition {{ $active ? 'bg-blue-50' : 'active:bg-gray-100' }}">
+                                <span class="flex h-12 w-12 items-center justify-center rounded-2xl {{ $active ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'bg-gray-100 text-gray-600' }}">
+                                    <x-icon name="heroicon-o-{{ $item['icon'] }}" class="h-6 w-6" />
+                                </span>
+                                <span class="text-[11px] leading-tight font-semibold {{ $active ? 'text-blue-700' : 'text-gray-700' }}">{{ $item['short'] ?? $item['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+
+            {{-- Đăng xuất --}}
+            <form method="POST" action="{{ route('filament.admin.auth.logout') }}" class="px-4 pt-1">
+                @csrf
+                <button type="submit"
+                    class="w-full flex items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 py-3 text-sm font-bold text-red-600 active:scale-[0.98] transition">
+                    <x-icon name="heroicon-o-arrow-right-on-rectangle" class="h-5 w-5" />
+                    Đăng xuất
+                </button>
+            </form>
+        </div>
     </div>
 
     @livewireScripts
